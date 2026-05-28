@@ -1,42 +1,52 @@
 class VetsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_vet, only: [:show, :edit, :update, :destroy]
+
   def index
-    @vets = Vet.order(:last_name, :first_name)
+    @vets = policy_scope(Vet).order(:last_name, :first_name)
   end
 
   def show
-    @vet = Vet.includes(appointments: { pet: :owner }).find(params[:id])
+    authorize @vet
   end
+
   def new
     @vet = Vet.new
+    authorize @vet
   end
+
   def edit
+    authorize @vet
   end
+
   def create
-    @vet = Vet.new(vet_params)
+    @vet = Vet.new(permitted_attributes(Vet))
+    authorize @vet
     if @vet.save
       redirect_to @vet, notice: "Veterinarian was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
   end
+
   def update
-    if @vet.update(vet_params)
+    authorize @vet
+    if @vet.update(permitted_attributes(@vet))
       redirect_to @vet, notice: "Veterinarian was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
   end
+
   def destroy
+    authorize @vet
     @vet.destroy
     redirect_to vets_path, notice: "Veterinarian was successfully deleted."
   end
+
   private
+
   def set_vet
     @vet = Vet.find(params[:id])
-  end
-  def vet_params
-    params.require(:vet).permit(:first_name, :last_name, :email, :phone, :specialization)
   end
 end

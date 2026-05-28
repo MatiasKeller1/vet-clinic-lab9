@@ -4,8 +4,10 @@
   <h1><i class="bi bi-github text-primary me-2"></i>Pets</h1>
   <div class="d-flex align-items-center gap-2">
     <span class="badge bg-dark fs-6"><%= @pets.size %> total</span>
-    <%= link_to new_pet_path, class: "btn btn-primary" do %>
-      <i class="bi bi-plus-lg me-1"></i> New pet
+    <% if policy(Pet).new? %>
+      <%= link_to new_pet_path, class: "btn btn-primary" do %>
+        <i class="bi bi-plus-lg me-1"></i> New pet
+      <% end %>
     <% end %>
   </div>
 </div>
@@ -27,7 +29,6 @@
       <tbody>
         <% @pets.each do |pet| %>
           <tr>
-            <%# --- Thumbnail variant (60x60) or species emoji fallback --- %>
             <td>
               <% if pet.photo.attached? %>
                 <%= image_tag pet.photo.variant(resize_to_fill: [60, 60]),
@@ -49,14 +50,18 @@
             <td><%= link_to full_name(pet.owner), pet.owner, class: "text-decoration-none" %></td>
             <td class="text-muted"><%= friendly_date(pet.date_of_birth) %></td>
             <td class="text-end">
-              <%= link_to edit_pet_path(pet), class: "btn btn-sm btn-outline-primary me-1" do %>
-                <i class="bi bi-pencil"></i> Edit
+              <% if policy(pet).edit? %>
+                <%= link_to edit_pet_path(pet), class: "btn btn-sm btn-outline-primary me-1" do %>
+                  <i class="bi bi-pencil"></i> Edit
+                <% end %>
               <% end %>
-              <%= button_to pet_path(pet),
-                            method: :delete,
-                            form: { data: { turbo_confirm: "Delete this pet?" } },
-                            class: "btn btn-sm btn-outline-danger d-inline" do %>
-                <i class="bi bi-trash"></i> Delete
+              <% if policy(pet).destroy? %>
+                <%= button_to pet_path(pet),
+                              method: :delete,
+                              form: { data: { turbo_confirm: "Delete this pet?" } },
+                              class: "btn btn-sm btn-outline-danger d-inline" do %>
+                  <i class="bi bi-trash"></i> Delete
+                <% end %>
               <% end %>
             </td>
           </tr>

@@ -13,17 +13,23 @@
       <h1 class="card-title mb-0">
         <i class="bi bi-clipboard2-pulse-fill text-primary me-2"></i>Dr. <%= full_name(@vet) %>
       </h1>
-      <div class="d-flex gap-2">
-        <%= link_to edit_vet_path(@vet), class: "btn btn-outline-primary" do %>
-          <i class="bi bi-pencil"></i> Edit
-        <% end %>
-        <%= button_to vet_path(@vet),
-                      method: :delete,
-                      form: { data: { turbo_confirm: "Delete this veterinarian?" } },
-                      class: "btn btn-outline-danger" do %>
-          <i class="bi bi-trash"></i> Delete
-        <% end %>
-      </div>
+      <% if policy(@vet).edit? || policy(@vet).destroy? %>
+        <div class="d-flex gap-2">
+          <% if policy(@vet).edit? %>
+            <%= link_to edit_vet_path(@vet), class: "btn btn-outline-primary" do %>
+              <i class="bi bi-pencil"></i> Edit
+            <% end %>
+          <% end %>
+          <% if policy(@vet).destroy? %>
+            <%= button_to vet_path(@vet),
+                          method: :delete,
+                          form: { data: { turbo_confirm: "Delete this veterinarian?" } },
+                          class: "btn btn-outline-danger" do %>
+              <i class="bi bi-trash"></i> Delete
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
     </div>
 
     <div class="row g-3">
@@ -60,7 +66,6 @@
   </div>
 </div>
 
-<%# Using Appointment.upcoming scope %>
 <h4 class="mb-3">
   <i class="bi bi-calendar-plus text-primary me-2"></i>Upcoming appointments
   <span class="badge rounded-pill bg-info ms-1"><%= @vet.appointments.upcoming.size %></span>
@@ -100,7 +105,6 @@
   </div>
 <% end %>
 
-<%# Using Appointment.past scope %>
 <h4 class="mb-3">
   <i class="bi bi-calendar-check text-secondary me-2"></i>Past appointments
   <span class="badge rounded-pill bg-secondary ms-1"><%= @vet.appointments.past.size %></span>

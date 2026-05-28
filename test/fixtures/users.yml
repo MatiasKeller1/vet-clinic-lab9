@@ -1,11 +1,24 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+# Test fixtures for User (Devise + VetClinic custom fields).
+# Fixtures bypass validations and callbacks, so every NOT NULL column
+# must be present: first_name, last_name, role, and a hashed password.
 
-# This model initially had no columns defined. If you add columns to the
-# model remove the "{}" from the fixture names and add the columns immediately
-# below each fixture, per the syntax in the comments below
-#
-one: {}
-# column: value
-#
-two: {}
-# column: value
+admin_user:
+  email: admin@vetclinic.test
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
+  first_name: Adriana
+  last_name: Admin
+  role: 2
+
+vet_user:
+  email: vet@vetclinic.test
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
+  first_name: Vincent
+  last_name: Vetman
+  role: 1
+
+owner_user:
+  email: owner@vetclinic.test
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
+  first_name: Olivia
+  last_name: Ownerson
+  role: 0

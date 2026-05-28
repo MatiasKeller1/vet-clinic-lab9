@@ -3,26 +3,26 @@ class AppointmentsController < ApplicationController
   before_action :set_appointment, only: [:show, :edit, :update, :destroy]
 
   def index
-    @appointments = Appointment.includes(:pet, :vet).order(date: :desc)
+    @appointments = policy_scope(Appointment).includes(:pet, :vet).order(date: :desc)
   end
 
   def show
-    @appointment = Appointment.includes(
-      :vet,
-      { pet: :owner },
-      { treatments: :rich_text_clinical_notes }
-    ).find(params[:id])
+    authorize @appointment
   end
 
   def new
     @appointment = Appointment.new
+    authorize @appointment
   end
 
   def edit
+    authorize @appointment
   end
 
   def create
-    @appointment = Appointment.new(appointment_params)
+    @appointment = Appointment.new(permitted_attributes(Appointment))
+    @appointment.vet = current_user.vet if current_user.vet? && @appointment.vet.blank?
+    authorize @appointment
     if @appointment.save
       redirect_to @appointment, notice: "Appointment was successfully created."
     else
@@ -31,7 +31,8 @@ class AppointmentsController < ApplicationController
   end
 
   def update
-    if @appointment.update(appointment_params)
+    authorize @appointment
+    if @appointment.update(permitted_attributes(@appointment))
       redirect_to @appointment, notice: "Appointment was successfully updated."
     else
       render :edit, status: :unprocessable_entity
@@ -39,6 +40,7 @@ class AppointmentsController < ApplicationController
   end
 
   def destroy
+    authorize @appointment
     @appointment.destroy
     redirect_to appointments_path, notice: "Appointment was successfully deleted."
   end
@@ -47,9 +49,5 @@ class AppointmentsController < ApplicationController
 
   def set_appointment
     @appointment = Appointment.find(params[:id])
-  end
-
-  def appointment_params
-    params.require(:appointment).permit(:pet_id, :vet_id, :date, :reason, :status)
   end
 end

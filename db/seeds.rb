@@ -1,4 +1,5 @@
 PHOTO_DIR = Rails.root.join("db", "seeds", "pets")
+
 def attach_photo(pet, filename)
   path = PHOTO_DIR.join(filename)
   unless File.exist?(path)
@@ -30,7 +31,7 @@ User.destroy_all
 
 puts "Creating users..."
 
-User.create!(
+admin_user = User.create!(
   email:                 "admin@vetclinic.test",
   password:              "password",
   password_confirmation: "password",
@@ -39,7 +40,7 @@ User.create!(
   role:                  :admin
 )
 
-User.create!(
+vet_user = User.create!(
   email:                 "vet@vetclinic.test",
   password:              "password",
   password_confirmation: "password",
@@ -48,7 +49,7 @@ User.create!(
   role:                  :vet
 )
 
-User.create!(
+owner_user = User.create!(
   email:                 "owner@vetclinic.test",
   password:              "password",
   password_confirmation: "password",
@@ -62,9 +63,10 @@ puts "  ✓ Created #{User.count} users"
 puts "Creating owners..."
 
 owner1 = Owner.create!(
-  first_name: "Camila",  last_name: "Fernández",
-  email: "camila.fernandez@example.cl",
-  phone: "+56 9 8123 4567",
+  user: owner_user,
+  first_name: "Olivia", last_name: "Ownerson",
+  email: "owner@vetclinic.test",
+  phone: "+56 9 1111 2222",
   address: "Av. Las Condes 1234, Las Condes, Santiago"
 )
 
@@ -114,11 +116,13 @@ pet5 = owner3.pets.create!(
 )
 attach_photo(pet5, "mishi.jpg")
 
+puts "Creating vets..."
 
 vet1 = Vet.create!(
-  first_name: "Andrés", last_name: "Rojas",
-  email: "andres.rojas@vetclinic.cl",
-  phone: "+56 2 2345 6789",
+  user: vet_user,
+  first_name: "Vincent", last_name: "Vetman",
+  email: "vet@vetclinic.test",
+  phone: "+56 2 2111 1111",
   specialization: "General Practice"
 )
 
@@ -288,12 +292,18 @@ puts ""
 puts "============================================"
 puts "Seed completed successfully:"
 puts "  Users:              #{User.count}"
+puts "    admins:           #{User.admin.count}"
+puts "    vets:             #{User.vet.count}"
+puts "    owners:           #{User.owner.count}"
 puts "  Owners:             #{Owner.count}"
+puts "    linked to user:   #{Owner.where.not(user_id: nil).count}"
 puts "  Pets:               #{Pet.count}"
 puts "    with photo:       #{Pet.joins(:photo_attachment).count}"
 puts "  Vets:               #{Vet.count}"
+puts "    linked to user:   #{Vet.where.not(user_id: nil).count}"
 puts "  Appointments:       #{Appointment.count}"
 puts "    upcoming:         #{Appointment.upcoming.count}"
 puts "    past:             #{Appointment.past.count}"
+puts "    Vincent's:        #{vet1.appointments.count}"
 puts "  Treatments:         #{Treatment.count}"
 puts "============================================"

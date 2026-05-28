@@ -15,14 +15,18 @@
       </h1>
       <div class="d-flex gap-2 align-items-center">
         <%= status_badge(@appointment) %>
-        <%= link_to edit_appointment_path(@appointment), class: "btn btn-outline-primary" do %>
-          <i class="bi bi-pencil"></i> Edit
+        <% if policy(@appointment).edit? %>
+          <%= link_to edit_appointment_path(@appointment), class: "btn btn-outline-primary" do %>
+            <i class="bi bi-pencil"></i> Edit
+          <% end %>
         <% end %>
-        <%= button_to appointment_path(@appointment),
-                      method: :delete,
-                      form: { data: { turbo_confirm: "Delete this appointment?" } },
-                      class: "btn btn-outline-danger" do %>
-          <i class="bi bi-trash"></i> Delete
+        <% if policy(@appointment).destroy? %>
+          <%= button_to appointment_path(@appointment),
+                        method: :delete,
+                        form: { data: { turbo_confirm: "Delete this appointment?" } },
+                        class: "btn btn-outline-danger" do %>
+            <i class="bi bi-trash"></i> Delete
+          <% end %>
         <% end %>
       </div>
     </div>
@@ -82,8 +86,10 @@
     <i class="bi bi-prescription2 text-primary me-2"></i>Treatments
     <span class="badge rounded-pill bg-info ms-1"><%= @appointment.treatments.size %></span>
   </h4>
-  <%= link_to new_appointment_treatment_path(@appointment), class: "btn btn-success btn-sm" do %>
-    <i class="bi bi-plus-lg me-1"></i> New treatment
+  <% if policy(Treatment.new(appointment: @appointment)).new? %>
+    <%= link_to new_appointment_treatment_path(@appointment), class: "btn btn-success btn-sm" do %>
+      <i class="bi bi-plus-lg me-1"></i> New treatment
+    <% end %>
   <% end %>
 </div>
 
@@ -101,15 +107,19 @@
                 <small class="text-muted">
                   <i class="bi bi-clock me-1"></i><%= friendly_datetime(treatment.administered_at) %>
                 </small>
-                <%= link_to edit_appointment_treatment_path(@appointment, treatment),
-                            class: "btn btn-sm btn-outline-primary" do %>
-                  <i class="bi bi-pencil"></i> Edit
+                <% if policy(treatment).edit? %>
+                  <%= link_to edit_appointment_treatment_path(@appointment, treatment),
+                              class: "btn btn-sm btn-outline-primary" do %>
+                    <i class="bi bi-pencil"></i> Edit
+                  <% end %>
                 <% end %>
-                <%= button_to appointment_treatment_path(@appointment, treatment),
-                              method: :delete,
-                              form: { data: { turbo_confirm: "Delete this treatment?" } },
-                              class: "btn btn-sm btn-outline-danger d-inline" do %>
-                  <i class="bi bi-trash"></i> Delete
+                <% if policy(treatment).destroy? %>
+                  <%= button_to appointment_treatment_path(@appointment, treatment),
+                                method: :delete,
+                                form: { data: { turbo_confirm: "Delete this treatment?" } },
+                                class: "btn btn-sm btn-outline-danger d-inline" do %>
+                    <i class="bi bi-trash"></i> Delete
+                  <% end %>
                 <% end %>
               </div>
             </div>
@@ -125,7 +135,6 @@
               </div>
             </div>
 
-            <%# --- Rich text clinical notes (Action Text) --- %>
             <% if treatment.clinical_notes.present? %>
               <div class="mt-3 p-3 bg-light rounded">
                 <small class="text-muted d-block mb-1">

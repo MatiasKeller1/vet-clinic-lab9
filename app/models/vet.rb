@@ -1,4 +1,5 @@
 class Vet < ApplicationRecord
+  belongs_to :user, optional: true
   has_many :appointments, dependent: :destroy
 
   before_validation :normalize_email
@@ -13,7 +14,6 @@ class Vet < ApplicationRecord
   scope :by_specialization, ->(specialization) { where(specialization: specialization) }
 
   private
-
   def normalize_email
     self.email = email.to_s.strip.downcase if email.present?
   end
